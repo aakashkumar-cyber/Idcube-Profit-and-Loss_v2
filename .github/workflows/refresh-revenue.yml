@@ -1,10 +1,11 @@
 name: Refresh revenue from Google Sheet
 
 # Pulls the Revenue_r feed (IMPORTRANGE mirror of NRR Reports → Revenue_r), rebuilds the
-# revenue register inside index.html, and publishes if anything changed.
+# revenue register inside index.html, and publishes if anything changed. Runs daily 10:00 AM and 8:00 PM IST (GitHub cron is UTC).
 on:
   schedule:
-    - cron: '17 */3 * * *'   # every 3 hours (UTC)
+    - cron: '30 4 * * *'    # 10:00 AM IST daily
+    - cron: '30 14 * * *'   # 08:00 PM IST daily
   workflow_dispatch: {}
 
 permissions:
