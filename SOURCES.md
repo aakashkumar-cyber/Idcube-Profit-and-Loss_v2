@@ -236,3 +236,12 @@ lines, every ledger account (with the entities it appears in), all revenue dimen
 expense heads / cost centres / partners / books, entities, financial years and individual months.
 Each hit navigates straight to the drill-down that holds it, setting tab, dimension, period and
 expense-kind as needed. Built lazily on first open and cached.
+
+## Nov-26 refresh (10 Dec 2026)
+Source: `profit_and_loss_India_Dubai_USA_Updated Nov 26.xlsx` — tabs `Profit & Loss FY 26-27`, `Other Company`, `Intercompany`.
+· **P&L** now runs Apr-24 → **Nov-26 (32 months)**, `PLN` = `[12,12,8]`. FY 26-27 tab layout: India months cols 2-9 / tag 10 · Dubai 19-26 / tag 27 · USA 33-40 / tag 41; Purple Sphere cols 2-9 and Sapne cols 18-25 on `Other Company`. FY 26-27 (Apr–Nov) rebuilt for all five books; every book ties to its own Net Profit row in all eight months (India Sep off ₹0.47, sheet rounding) **except India Nov-26**.
+  The sheet restates Oct-26 (and Sep-26 for Purple Sphere) — app follows the sheet.
+· **India Nov-26 provisional salary**: Director Remuneration ₹17,38,295 + Salary Expense ₹1,51,40,544 (= Oct's figures, entered provisionally by the user) are **not** in the sheet's hard-coded `Less Expenses` / `Net Profit` subtotals. Per the user, the app includes them: India Nov net profit ≈ −₹52.25 L vs the sheet's stated +₹1.17 Cr (gap ₹1,68,78,839). Replace with actuals when payroll is booked.
+  Nov-26 net profit: India −5,225,406 · Dubai 4,218,232 AED (Nov revenue 4,754,986 AED is driven by a single 3,801,531 AED `PL150001 Sales Account` entry — check with Dubai finance) · USA −634 · Purple Sphere −2,040,626 · Sapne −113,596.
+· **Intercompany**: FY 26-27 block now has 22 invoices. Added Oct-26 (INV/DL/2026/652, /661, /677 — $19,482.40) and Nov-26 (INV/DL/2026/747, /801 — $16,120.00), all India→Dubai. The Oct invoices were missing from the app since the Oct refresh. Noida→Delhi support charge restated to $15,789.47 (₹15,00,000 ÷ 95). 3 older app rows (INV/2026/00009, /101, /081) are no longer in the tab's FY 26-27 block; kept as-is.
+· **Expense register NOT updated** — `Other exp & emp Beni FY26-27` still stops at Sep-26 (Oct/Nov lines absent); in-app note updated.
