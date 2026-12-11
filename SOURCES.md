@@ -118,7 +118,7 @@ Source: `Revenue Summary` tab of `uploads/profit_and_loss_India_Dubai_USA_Update
 Statement, registers and intercompany all use FY-fixed rates set by the CFO — no peg, the two
 currencies are independent:
 · USD → INR: FY 24-25 **85** · FY 25-26 **88** · FY 26-27 **95** (was 100 until 17 Nov 2026)
-· AED → INR: FY 24-25 **22.5** · FY 25-26 **23** · FY 26-27 **25.84** (set 11 Dec 2026; implies AED→USD 0.2720, i.e. 1 USD = 3.6765 AED at USD ₹95)
+· AED → INR: FY 24-25 **22.5** · FY 25-26 **23** · FY 26-27 **25.8679373723622** (= 95 ÷ 3.6725, shown 25.87; set 11 Dec 2026; AED→USD 0.272294, i.e. 1 USD = 3.6725 AED)
 Intercompany invoices (all raised in USD) translate at the USD rate for their year.
 Editable in the app's Tweaks panel (usdFy25/26/27, aedFy25/26/27).
 
