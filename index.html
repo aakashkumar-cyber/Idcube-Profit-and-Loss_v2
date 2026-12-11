@@ -4383,7 +4383,7 @@ class Component extends DCLogic {
       .forEach(c=>add('Currency',c[1],'Show all figures in '+c[0],'CU',()=>({cur:c[0]}),c[2]));
 
     FY.forEach((f,i)=>{
-      add('Periods',f.k,'Full year','FY',()=>({fy:i,from:0,to:PLN[i]-1,anchor:null,detail:null}),
+      add('Periods',f.k,'Full year','FY',()=>({fy:i,from:0,to:(this.state.tab===2?Math.max(PLN[i],RVN[i]):PLN[i])-1,anchor:null,detail:null}),
         f.k.replace('FY ','fy').replace('-','')+' full year annual');
       [0,1,2,3].forEach(q=>{ const a2=q*3; if(a2>=Math.max(PLN[i],RVN[i])) return;
         const hi=Math.min(a2+2,Math.max(PLN[i],RVN[i])-1);
@@ -5251,6 +5251,9 @@ class Component extends DCLogic {
         const p={tab:i,detail:null,screen:null,menu:false,iflt:i===2?st.iflt:null};
         const cap=i===2?Math.max(PLN[st.fy],RVN[st.fy]):PLN[st.fy];
         p.from=Math.min(st.from,cap-1); p.to=Math.min(Math.max(st.to,p.from),cap-1);
+        /* default = all months: if the period shown is the full range of the tab being left, show the full range of the new tab */
+        const capOld=st.tab===2?Math.max(PLN[st.fy],RVN[st.fy]):PLN[st.fy];
+        if(st.from===0&&st.to>=capOld-1&&!(st.msel&&st.msel.length)){ p.from=0; p.to=cap-1; }
         if(st.msel&&st.msel.length){ const m=st.msel.filter(x=>x<cap); p.msel=m.length?m:null; }
         if(st.anchor!==null&&st.anchor>=cap) p.anchor=null;
         if(i===2&&(LENS[st.lens]||LENS[0]).t!=='rev') p.lens=0;
@@ -5299,7 +5302,7 @@ class Component extends DCLogic {
     /* period sheet */
     V.showPeriod=st.showPeriod;
     V.togglePeriod=()=>this.setState({showPeriod:!st.showPeriod});
-    V.fyChips=FY.map((x,i)=>({k:x.k,on:()=>this.nav({fy:i,from:0,to:PLN[i]-1,anchor:null}),
+    V.fyChips=FY.map((x,i)=>({k:x.k,on:()=>this.nav({fy:i,from:0,to:(st.tab===2?Math.max(PLN[i],RVN[i]):PLN[i])-1,anchor:null}),
       bd:st.fy===i?'rgba(var(--accRGB),.4)':'rgba(var(--w),.1)',
       bg:st.fy===i?'rgba(var(--accRGB),.15)':'rgba(var(--w),.04)',
       c:st.fy===i?ACCL:'rgba(var(--tc),.6)'}));
