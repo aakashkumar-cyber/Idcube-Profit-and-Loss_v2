@@ -3591,7 +3591,12 @@ const USERS=[
 const FY=[{k:'FY 24-25',s:0},{k:'FY 25-26',s:12},{k:'FY 26-27',s:24}];
 const TABS=['Overview','Profit and Loss statement','Revenue','Costs','Compare','Travel','Analytical Review','Organisation chart'];
 const TABMASK=255;
-const PLN=[12,12,8], RVN=[12,12,8];
+const PLN=[12,12,8];
+/* Revenue months follow the invoice register itself: FY 26-27 runs to the month of the latest invoice loaded
+   (so the daily Google-Sheet refresh extends the Revenue tab by itself; never below the P&L months). */
+const RVN=[12,12,(()=>{ const R=(typeof window!=='undefined')&&window.REVROWS; if(!R||!R.rows||!R.rows.length) return PLN[2];
+  const mi=R.fields.indexOf('m'); let mx=0; for(const r of R.rows) if(r[mi]>mx) mx=r[mi];
+  return Math.max(PLN[2],Math.min(12,mx-24+1)); })()];
 const ALLENT=[0,1,2,3,4];
 const ENT=['India','Dubai','USA','Purple Sphere','Sapne'];
 const ENTC=['#F79824','#4FC3F7','#A78BFA','#E879A6','#5EEAD4'];
