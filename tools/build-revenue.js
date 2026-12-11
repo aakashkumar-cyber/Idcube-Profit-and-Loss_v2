@@ -60,7 +60,7 @@ const H = csv[0].map(h => h.trim()), c = n => { const i = H.indexOf(n); if (i < 
 const need = ['Number', 'Invoice Partner Display Name', 'Customer State', 'Customer Country', 'Invoice/Bill Date', 'Untaxed Amount Signed',
   'Salesperson', 'Sales Team', 'Company', 'Status In Payment', 'Fiscal_year', 'Amount Due', 'Due Date', 'Category',
   'untaxed_amount_in_usd', 'Days_outstanding', 'aging_bucket', 'Payment_date', 'days', 'aging_bucket_late',
-  'untaxed_amount_status', 'Region', 'Month Year', 'so number', 'SO Order Date', 'PO Receive Date'];
+  'untaxed_amount_status', 'Region', 'Month Year', 'so number', 'SO Order Date', 'PO Receive Date', 'G1'];
 const C = Object.fromEntries(need.map(n => [n, c(n)]));
 const feed = new Map();
 for (const r of csv.slice(1)) {
@@ -85,7 +85,28 @@ for (const r of R.rows) {
 }
 const top = m => m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : '';
 
+// Dimension values are matched case-/space-insensitively against what the register already holds, so
+// "BION ANALYTX PRIVATE LIMITED" and "Bion Analytx Private Limited" can never become two customers/regions.
+const nz = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const CI = {};
+function pick(field, v) {
+  v = nz(v); if (!v) return null;
+  if (!CI[field]) { CI[field] = new Map(); R.dict[field].forEach((x, i) => { const k = nz(x).toLowerCase(); if (k && !CI[field].has(k)) CI[field].set(k, i); }); }
+  const k = v.toLowerCase(); if (CI[field].has(k)) return CI[field].get(k);
+  const i = di(field, v); CI[field].set(k, i); return i;
+}
+// Customer = the sheet's own cleaned customer name (column G1: one name per customer, whatever
+// casing / branch suffix / address text the invoice partner carries); fall back to the invoice name.
+const custName = f => nz(f[C['G1']]) || nz(f[C['Invoice Partner Display Name']]);
+function dims(row, f) { // dimensions refreshed from the feed on every run (blank feed value keeps what we have)
+  const set = (fld, v) => { const i = pick(fld, v); if (i !== null) row[ix(fld)] = i; };
+  set('cust', custName(f)); set('sp', f[C['Salesperson']]);
+  set('co', f[C['Customer Country']]); set('cmp', f[C['Company']]); set('rg', f[C['Region']]);
+  const cat = nz(f[C['Category']]); if (cat && cat !== '#N/A') set('cat', cat);
+  set('st', f[C['Customer State']]); set('tm', f[C['Sales Team']]);
+}
 function live(row, f) { // fields refreshed from the feed every run
+  dims(row, f);
   // Invoice date: a full date from the feed wins. If the feed carries only a month (or junk such as
   // "September-17"), an invoice already in the register keeps its date; a new one takes "Month Year".
   let d = toDate(f[C['Invoice/Bill Date']]);
@@ -113,13 +134,12 @@ function live(row, f) { // fields refreshed from the feed every run
 }
 function fresh(f) { // a new invoice, every field from the feed
   const row = Array(F.length).fill(0);
-  const e = ent(f[C['Company']]), cu = f[C['Invoice Partner Display Name']] || '', sp = f[C['Salesperson']] || '';
+  const e = ent(f[C['Company']]), cu = custName(f), sp = nz(f[C['Salesperson']]);
   row[ix('inv')] = f[C['Number']].trim(); row[ix('e')] = e;
-  row[ix('cust')] = di('cust', cu); row[ix('sp')] = di('sp', sp);
-  row[ix('st')] = di('st', f[C['Customer State']] || top(stateOf.get(cu)));
-  row[ix('co')] = di('co', f[C['Customer Country']]); row[ix('cmp')] = di('cmp', f[C['Company']]);
-  row[ix('rg')] = di('rg', f[C['Region']]); row[ix('cat')] = di('cat', f[C['Category']]);
-  row[ix('tm')] = di('tm', f[C['Sales Team']] || top(teamOf.get(e + '|' + sp)));
+  for (const fld of ['cust', 'sp', 'st', 'co', 'cmp', 'rg', 'cat', 'tm']) row[ix(fld)] = di(fld, '');
+  dims(row, f);
+  if (!dv('st', row[ix('st')])) row[ix('st')] = di('st', top(stateOf.get(cu)));
+  if (!dv('tm', row[ix('tm')])) row[ix('tm')] = di('tm', top(teamOf.get(e + '|' + sp)));
   row[ix('so')] = f[C['so number']] || '';
   row[ix('sod')] = fmt(toDate(f[C['SO Order Date']]), '30 Dec 99');
   row[ix('pod')] = fmt(toDate(f[C['PO Receive Date']]), '30 Dec 99');
@@ -146,6 +166,15 @@ for (const r of out) { const k = E[r[ix('e')]] + ' FY' + (24 + Math.floor(r[ix('
 for (const [, f] of feed) { const k = E[ent(f[C['Company']])] + ' FY' + (+f[C['Fiscal_year']] - 2000); ftot[k] = (ftot[k] || 0) + num(f[C['Untaxed Amount Signed']]); }
 for (const k of new Set([...Object.keys(tot), ...Object.keys(ftot)])) if (Math.abs((tot[k] || 0) - (ftot[k] || 0)) > 1) die(`${k}: register ${tot[k]} vs feed ${ftot[k]}`);
 
+// per-month tie-out (entity x month) so a mis-dated or dropped invoice cannot hide inside a year total
+{ const a = {}, b = {};
+  for (const r of out) { const k = E[r[ix('e')]] + ' m' + r[ix('m')]; a[k] = (a[k] || 0) + r[ix('loc')]; }
+  const outBy = new Map(out.map(r => [r[0], r]));
+  for (const [id, f] of feed) { const d = toDate(f[C['Invoice/Bill Date']]);
+    const m = d && !d.monthOnly ? monthIdx(d) : outBy.get(id)[ix('m')]; /* month-only feed date: the register keeps its own date */
+    const k = E[ent(f[C['Company']])] + ' m' + m; b[k] = (b[k] || 0) + num(f[C['Untaxed Amount Signed']]); }
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (Math.abs((a[k] || 0) - (b[k] || 0)) > 1) die('month tie-out ' + k);
+}
 // ---------- dims ----------
 const map = { customer: 'cust', salesperson: 'sp', state: 'st', country: 'co', company: 'cmp', region: 'rg', category: 'cat', team: 'tm' };
 const M = V.months.length;
