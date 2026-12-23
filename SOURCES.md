@@ -253,3 +253,7 @@ Source: `Profit & Loss FY 26-27` tab of `profit_and_loss_India_Dubai_USA_Updated
 · The sheet restated earlier months as well as Nov: India software/services Apr–Nov, Dubai software/service income, several Nov cost lines. India Nov-26 revenue 3,17,13,354 · Dubai Nov-26 revenue 4,756,369 AED.
 · Ties to the tab's own Net Profit row for all 8 months, both books (India Sep +₹0.47 and Nov +₹1.03 are sheet rounding). Group Apr–Nov revenue 61,35,38,594 (was 61,32,28,451).
 · Not refreshed: expense register, intercompany, Other Company (Purple Sphere / Sapne) — still as of the previous load.
+
+## Intercompany elimination display (23 Dec 2026)
+· Group Apr–Nov 26-27: intercompany sales eliminated 4,63,18,096 = purchases eliminated 4,63,18,096 (India 13,39,500 + Dubai 4,43,32,596 + USA 6,46,000, $487,559.96 × ₹95). The cost-of-materials drill-down used to list the elimination as three per-book rows, so the India + Dubai rows alone read 4,56,72,096; it is now one consolidated line that ties to the statement.
+· Full re-tie of all five books (revenue and net profit, Apr–Nov) to the workbook, and of the statement arithmetic, done the same day — see the reply in the session; no number changed.

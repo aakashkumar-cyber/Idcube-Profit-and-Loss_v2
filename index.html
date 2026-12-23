@@ -6201,6 +6201,11 @@ class Component extends DCLogic {
         const scope=NS;
         for(const e of scope) for(const r of (A.det[e][key]||[]))
           if(Math.abs(r.val)>0.5) lst.push({name:r.name,ent:e,val:r.val});
+        /* one consolidated elimination line (it is booked per buying book, but reads as a single figure that ties to 'Less: intercompany sales') */
+        { const ic=lst.filter(x=>x.name==='Less: intercompany purchases');
+          if(ic.length>1){ const sum=ic.reduce((t,x)=>t+x.val,0);
+            for(let i=lst.length-1;i>=0;i--) if(lst[i].name==='Less: intercompany purchases') lst.splice(i,1);
+            lst.push({name:'Less: intercompany purchases',ent:ic.map(x=>x.ent).join(' + ')+' (consolidated)',val:sum}); } }
         lst.sort((a,b)=>Math.abs(b.val)-Math.abs(a.val));
         const tot=lst.reduce((s,x)=>s+x.val,0);
         V.dTitle=CATL[key]||key;
