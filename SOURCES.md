@@ -245,3 +245,11 @@ Source: `profit_and_loss_India_Dubai_USA_Updated Nov 26.xlsx` — tabs `Profit &
   Nov-26 net profit: India −5,225,406 · Dubai 4,218,232 AED (Nov revenue 4,754,986 AED is driven by a single 3,801,531 AED `PL150001 Sales Account` entry — check with Dubai finance) · USA −634 · Purple Sphere −2,040,626 · Sapne −113,596.
 · **Intercompany**: FY 26-27 block now has 22 invoices. Added Oct-26 (INV/DL/2026/652, /661, /677 — $19,482.40) and Nov-26 (INV/DL/2026/747, /801 — $16,120.00), all India→Dubai. The Oct invoices were missing from the app since the Oct refresh. Noida→Delhi support charge restated to $15,789.47 (₹15,00,000 ÷ 95). 3 older app rows (INV/2026/00009, /101, /081) are no longer in the tab's FY 26-27 block; kept as-is.
 · **Expense register NOT updated** — `Other exp & emp Beni FY26-27` still stops at Sep-26 (Oct/Nov lines absent); in-app note updated.
+
+## India + Dubai FY 26-27 refresh (23 Dec 2026)
+Source: `Profit & Loss FY 26-27` tab of `profit_and_loss_India_Dubai_USA_Updated Nov 26.xlsx` (workbook edited 23 Dec 2026).
+· `tools/build-pl.js <workbook> <repo>` rewrites **only India and Dubai, Apr–Nov 2026** in `pl-data.js` (FY 26-27 cells are wiped and refilled from the tab, rows
+  matched by name/code inside the category given by the tab's own tag; earlier years and USA / Purple Sphere / Sapne untouched), then `index.html`'s inline copy is spliced.
+· The sheet restated earlier months as well as Nov: India software/services Apr–Nov, Dubai software/service income, several Nov cost lines. India Nov-26 revenue 3,17,13,354 · Dubai Nov-26 revenue 4,756,369 AED.
+· Ties to the tab's own Net Profit row for all 8 months, both books (India Sep +₹0.47 and Nov +₹1.03 are sheet rounding). Group Apr–Nov revenue 61,35,38,594 (was 61,32,28,451).
+· Not refreshed: expense register, intercompany, Other Company (Purple Sphere / Sapne) — still as of the previous load.
