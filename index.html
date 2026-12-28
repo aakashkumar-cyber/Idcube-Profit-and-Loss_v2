@@ -3096,7 +3096,11 @@ input::placeholder{color:rgba(var(--tc),.34)}
 <div style="display:{{ entMenuD }};position:relative;width:100%;max-width:520px;max-height:70vh;overflow-y:auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:31;flex-direction:column;gap:3px;padding:6px;border-radius:20px;border:1px solid rgba(var(--w),.13);background:linear-gradient(150deg,var(--sheet1),var(--sheet2));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 20px 46px -14px var(--sh),inset 0 1px 0 var(--ins);animation:sheetUp .2s cubic-bezier(.2,.9,.25,1) both">
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 10px 8px">
 <div style="font:600 8.5px/1 'IBM Plex Mono',monospace;letter-spacing:1.1px;color:rgba(var(--tc),.4)">COMPANIES</div>
-<div style="font:600 8.5px/1 'IBM Plex Mono',monospace;color:var(--accL)">{{ entCount }}</div>
+<div style="display:flex;align-items:center;gap:6px">
+<div class="tap" onClick="{{ entNone }}" style="font:600 9px/1 'Inter Tight',system-ui;color:{{ entNoneC }};padding:5px 9px;border-radius:8px;border:1px solid {{ entNoneBd }};background:{{ entNoneBg }};cursor:pointer" style-hover="border-color:rgba(var(--accRGB),.6)">Deselect all</div>
+<div class="tap" onClick="{{ entAll }}" style="font:600 9px/1 'Inter Tight',system-ui;color:rgba(var(--tc),.6);padding:5px 9px;border-radius:8px;border:1px solid rgba(var(--w),.14);cursor:pointer" style-hover="border-color:rgba(var(--accRGB),.6)">Select all</div>
+<div style="font:600 8.5px/1 'IBM Plex Mono',monospace;color:var(--accL);min-width:34px;text-align:right">{{ entCount }}</div>
+</div>
 </div>
 <sc-for list="{{ entOpts }}" as="e" hint-placeholder-count="3">
 <div class="tap" onClick="{{ e.on }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;background:{{ e.bg }};cursor:pointer;opacity:{{ e.op }}" style-hover="background:rgba(var(--accRGB),.13)">
@@ -3117,7 +3121,7 @@ input::placeholder{color:rgba(var(--tc),.34)}
 <svg width="9" height="7" viewBox="0 0 10 8" fill="none" style="display:{{ entAllTick }}"><path d="M1 4.2l2.6 2.6L9 1.4" style="stroke:#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
 <div style="flex:1;min-width:0">
-<div style="font:600 11px/1.2 'Inter Tight',system-ui;color:var(--t1);white-space:nowrap">Group (all three)</div>
+<div style="font:600 11px/1.2 'Inter Tight',system-ui;color:var(--t1);white-space:nowrap">Group (all five)</div>
 <div style="font:500 8.5px/1 'IBM Plex Mono',monospace;color:rgba(var(--tc),.42);margin-top:4px;white-space:nowrap">Consolidated, intercompany netted</div>
 </div>
 </div>
@@ -3784,7 +3788,7 @@ class Component extends DCLogic {
     const o={}; for(const k of Object.keys(A.per.India)){ o[k]=0; for(const x of n) o[k]+=A.per[x][k]; }
     return o; }
   toggleEntity(i){
-    const cur=this.selIdx(), has=cur.indexOf(i)>=0;
+    const raw=this.state.ents||[], cur=raw.length?this.selIdx():[], has=cur.indexOf(i)>=0;
     const next = has ? cur.filter(x=>x!==i) : cur.concat([i]);
     if(!next.length) return;
     this.nav({ents:next.sort((a,b)=>a-b)});
@@ -5464,20 +5468,25 @@ class Component extends DCLogic {
     V.curNoteD=V.curNote?'block':'none';
 
     V.toggleEnt=()=>this.setState({showEnt:!st.showEnt});
-    V.closeEnt=()=>this.setState({showEnt:false});
+    V.closeEnt=()=>this.setState((st.ents||[]).length?{showEnt:false}:{showEnt:false,ents:ALLENT});
     V.entMenuD=st.showEnt?'flex':'none';
     V.entBd=st.showEnt?'rgba(var(--accRGB),.4)':'rgba(var(--w),.11)';
     V.entBg=st.showEnt?'rgba(var(--accRGB),.12)':'rgba(var(--w),.05)';
     V.entDot=NS.length===1?ENTC[this.selIdx()[0]]:K.acc;
-    V.entCount=NS.length===NENT?'All':NS.length+' of '+NENT;
-    const allOn=NS.length===NENT;
+    const rawE=st.ents||[], picking=rawE.length===0;   /* "Deselect all" leaves the menu blank until the first company is ticked */
+    V.entCount=picking?'None':(NS.length===NENT?'All':NS.length+' of '+NENT);
+    V.entNone=()=>this.setState({ents:[]});
+    V.entNoneC=picking?'var(--accL)':'rgba(var(--tc),.6)';
+    V.entNoneBd=picking?'rgba(var(--accRGB),.5)':'rgba(var(--w),.14)';
+    V.entNoneBg=picking?'rgba(var(--accRGB),.12)':'transparent';
+    const allOn=!picking&&NS.length===NENT;
     V.entAllBg=allOn?'rgba(var(--accRGB),.12)':'transparent';
     V.entAllBox=allOn?'rgba(var(--accRGB),.9)':'transparent';
     V.entAllBd=allOn?'rgba(var(--accRGB),.9)':'rgba(var(--w),.28)';
     V.entAllTick=allOn?'block':'none';
     V.entAll=()=>this.nav({ents:ALLENT});
     V.entOpts=ENT.map((e,i)=>{
-      const on=NS.indexOf(e)>=0, only=on&&NS.length===1;
+      const on=!picking&&NS.indexOf(e)>=0, only=on&&NS.length===1;
       return {k:e,
         sub:ENTSUB[i],
         dot:ENTC[i], box:on?'rgba(var(--accRGB),.9)':'transparent',
