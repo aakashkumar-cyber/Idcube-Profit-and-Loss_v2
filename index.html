@@ -4280,16 +4280,18 @@ class Component extends DCLogic {
       };
       pickR=key=>{
         const fld=DIMFLD[key], agg={};
+        const merge=key==='salesperson'&&mode!=='func';
         for(const row of S.rows){
           if(!inScope(row)) continue;
           const e=ENT[row[fi.e]];
           const loc=(PS==='Partially Paid'?row[fi.due]:row[fi.loc])||0, inr=loc*fxL[e];
           const v=mode==='func'?loc:mode==='inr'?inr:mode==='aed'?inr/r.aed:inr/r.usd;
           const nm=(S.dict[fld]||[])[row[fi[fld]]]||'(blank)';
-          const k=nm+'\u0001'+e;
-          const o=agg[k]||(agg[k]={name:nm,ent:e,val:0,inv:0});
-          o.val+=v; o.inv+=1;
+          const k=merge?nm:nm+'\u0001'+e;
+          const o=agg[k]||(agg[k]={name:nm,ent:e,val:0,inv:0,es:{}});
+          o.val+=v; o.inv+=1; o.es[e]=1;
         }
+        if(merge) for(const o of Object.values(agg)) o.ent=ENT.filter(x=>o.es[x]).join(' + ');
         return Object.values(agg).sort((x,y)=>Math.abs(y.val)-Math.abs(x.val));
       };
       /* receivables / collection stats for the rows in scope */
@@ -4313,14 +4315,17 @@ class Component extends DCLogic {
     if((IF||PS)&&pickR) return {pick:pickR,mode,filt:IF,pstat:PS,recv};
     const pickD=key=>{
       const agg={};
+      /* a salesperson sells for several books: one row per person (INR/USD/AED); FUNC keeps books apart */
+      const merge=key==='salesperson'&&mode!=='func';
       for(const s of R.dims[key]||[]){
         if(NS.indexOf(s.e)<0) continue;
         let t=0,n=0; for(const i of sel){ const j=fyi*12+i; t+=conv(s,j); n+=s.n[j]; }
         if(!t&&!n) continue;
-        const k=s.v+'\u0001'+s.e;
-        const e2=agg[k]||(agg[k]={name:s.v,ent:s.e,val:0,inv:0});
-        e2.val+=t; e2.inv+=n;
+        const k=merge?s.v:s.v+'\u0001'+s.e;
+        const e2=agg[k]||(agg[k]={name:s.v,ent:s.e,val:0,inv:0,es:{}});
+        e2.val+=t; e2.inv+=n; e2.es[s.e]=1;
       }
+      if(merge) for(const o of Object.values(agg)) o.ent=ENT.filter(x=>o.es[x]).join(' + ');
       return Object.values(agg).sort((x,y)=>Math.abs(y.val)-Math.abs(x.val));
     };
     const pick=key=>(R.dims[key]?pickD(key):(pickR?pickR(key):[]));
